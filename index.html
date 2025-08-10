@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propostas para o Eixo 02 - Fórum TRC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony (Stone, Gray, Muted Teal) -->
+    <!-- Application Structure Plan: A single-page application with a top-down logical flow. It starts with a high-level introduction. The core is an interactive thematic section where users click on one of the three main themes (Trabalho, Cooperativismo, Frota) to reveal the associated challenges and proposed solutions. This is followed by a visual roadmap that organizes all proposals by timeframe (Curto, Médio, Longo Prazo) to give a strategic overview. Finally, a quantitative summary section uses a bar chart to highlight key metrics and goals, making the impact of the proposals immediately visible. This structure was chosen to guide the user from a general understanding to specific details and then to a strategic and quantitative summary, facilitating comprehension and retention. -->
+    <!-- Visualization & Content Choices: Report Info -> Challenges & Proposals. Goal -> Organize & Explore. Viz/Method -> Interactive cards (HTML/CSS/JS) for each theme. Interaction -> Click to reveal details. Justification -> Allows users to focus on one topic at a time, preventing information overload. | Report Info -> Timelines. Goal -> Show Change. Viz/Method -> 3-column grid layout (HTML/Tailwind) for a roadmap. Interaction -> None, purely visual. Justification -> Clear, responsive way to show implementation phases. | Report Info -> Quantitative Metas. Goal -> Inform/Compare Impact. Viz/Method -> Bar Chart (Chart.js/Canvas). Interaction -> Tooltip on hover. Justification -> Visually emphasizes the scale and ambition of the goals, making them more memorable than text alone. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .theme-button.active {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-3xl font-bold text-teal-800">Propostas para o Eixo 02</h1>
+            <p class="mt-2 text-lg text-gray-600">Trabalho, Cooperativismo e Renovação da Frota</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        
+        <section id="intro" class="text-center mb-16">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Análise Interativa dos Desafios e Soluções</h2>
+            <p class="max-w-3xl mx-auto text-gray-600">
+                Esta é uma visualização interativa das propostas para o Eixo 02 do Fórum TRC. O objetivo é viabilizar um ambiente de trabalho mais seguro, promover a sustentabilidade e valorizar o profissional do transporte. Navegue pelos temas abaixo para explorar os desafios e as soluções propostas para cada área estratégica.
+            </p>
+        </section>
+
+        <section id="themes" class="mb-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button onclick="displayDetails('trabalho')" id="btn-trabalho" class="theme-button text-left p-6 bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="flex items-center">
+                        <span class="text-3xl mr-4">🛠️</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-teal-700">Condições de Trabalho</h3>
+                            <p class="text-gray-500 mt-1">Formalização, jornada, infraestrutura e segurança.</p>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="displayDetails('cooperativismo')" id="btn-cooperativismo" class="theme-button text-left p-6 bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
+                    <div class="flex items-center">
+                        <span class="text-3xl mr-4">🤝</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-teal-700">Cooperativismo</h3>
+                            <p class="text-gray-500 mt-1">Burocracia, acesso a crédito e governança.</p>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="displayDetails('frota')" id="btn-frota" class="theme-button text-left p-6 bg-white rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
+                     <div class="flex items-center">
+                        <span class="text-3xl mr-4">🚚</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-teal-700">Renovação da Frota</h3>
+                            <p class="text-gray-500 mt-1">Custos, financiamento, incentivos e tecnologia.</p>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <section id="details-container" class="min-h-[300px] bg-white p-8 rounded-lg shadow-inner transition-opacity duration-500">
+            <div id="details-content" class="opacity-0 transition-opacity duration-500">
+                <p class="text-center text-gray-500">Selecione um tema acima para ver os detalhes.</p>
+            </div>
+        </section>
+
+        <hr class="my-20 border-t-2 border-gray-200">
+
+        <section id="roadmap">
+            <h2 class="text-2xl font-bold text-gray-900 text-center mb-4">Roadmap de Implementação</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-600 mb-12">As propostas estão organizadas em um cronograma de curto, médio e longo prazo para garantir uma implementação faseada e eficaz.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-teal-700 mb-4 border-b-2 pb-2 border-teal-200">Curto Prazo (0-6 meses)</h3>
+                    <ul class="space-y-4">
+                        <li class="p-4 bg-teal-50 rounded-md">
+                            <p class="font-semibold">Mapeamento de PPDs</p>
+                            <p class="text-sm text-gray-600">Identificar lacunas críticas na infraestrutura de apoio.</p>
+                        </li>
+                        <li class="p-4 bg-teal-50 rounded-md">
+                            <p class="font-semibold">Simplificação Burocrática</p>
+                            <p class="text-sm text-gray-600">Criar "Guia Prático" digital para formalização.</p>
+                        </li>
+                        <li class="p-4 bg-teal-50 rounded-md">
+                            <p class="font-semibold">Fomento ao Cooperativismo</p>
+                            <p class="text-sm text-gray-600">Lançar campanha de conscientização sobre os benefícios.</p>
+                        </li>
+                        <li class="p-4 bg-teal-50 rounded-md">
+                            <p class="font-semibold">Concessão de Áreas</p>
+                            <p class="text-sm text-gray-600">Permitir gestão de pontos de apoio por cooperativas.</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-orange-600 mb-4 border-b-2 pb-2 border-orange-200">Médio Prazo (6-18 meses)</h3>
+                    <ul class="space-y-4">
+                        <li class="p-4 bg-orange-50 rounded-md">
+                            <p class="font-semibold">Linha de Crédito Específica</p>
+                            <p class="text-sm text-gray-600">Articular com bancos públicos para financiar renovação.</p>
+                        </li>
+                        <li class="p-4 bg-orange-50 rounded-md">
+                            <p class="font-semibold">Capacitação em Gestão</p>
+                            <p class="text-sm text-gray-600">Parceria com SEBRAE/SENAT para formar gestores.</p>
+                        </li>
+                        <li class="p-4 bg-orange-50 rounded-md">
+                            <p class="font-semibold">Incentivos para Veículos Sustentáveis</p>
+                            <p class="text-sm text-gray-600">Propor isenção de impostos para veículos de baixa emissão.</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-xl font-bold text-sky-600 mb-4 border-b-2 pb-2 border-sky-200">Longo Prazo (18+ meses)</h3>
+                    <ul class="space-y-4">
+                        <li class="p-4 bg-sky-50 rounded-md">
+                            <p class="font-semibold">Consolidação de PPDs</p>
+                            <p class="text-sm text-gray-600">Expandir projeto para um Plano Nacional robusto.</p>
+                        </li>
+                        <li class="p-4 bg-sky-50 rounded-md">
+                            <p class="font-semibold">Plataforma de Negócios</p>
+                            <p class="text-sm text-gray-600">Conectar cooperativas e facilitar gestão de fretes.</p>
+                        </li>
+                        <li class="p-4 bg-sky-50 rounded-md">
+                            <p class="font-semibold">Legislação de Fomento</p>
+                            <p class="text-sm text-gray-600">Revisar leis para fortalecer o cooperativismo.</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <hr class="my-20 border-t-2 border-gray-200">
+        
+        <section id="metrics">
+            <h2 class="text-2xl font-bold text-gray-900 text-center mb-4">Metas-Chave em Foco</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-600 mb-12">As propostas incluem metas quantitativas ambiciosas que demonstram o potencial de impacto no setor. O gráfico abaixo destaca alguns dos principais objetivos numéricos.</p>
+            <div class="bg-white p-8 rounded-lg shadow-lg">
+                <div class="chart-container">
+                    <canvas id="metasChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Fórum Permanente para o Transporte Rodoviário de Cargas</p>
+            <p class="text-sm text-gray-400 mt-1">Visualização de Propostas para o Eixo 02</p>
+        </div>
+    </footer>
+
+    <script>
+        const data = {
+            trabalho: {
+                title: 'Condições de Trabalho e Formalização',
+                challenges: [
+                    'Alta taxa de informalidade entre autônomos.',
+                    'Dificuldade na fiscalização da jornada de trabalho.',
+                    'Escassez de Pontos de Parada e Descanso (PPDs) seguros.',
+                    'Falta de programas de saúde e segurança específicos.'
+                ],
+                proposals: [
+                    { name: 'Mapeamento de PPDs', desc: 'Criar grupo de trabalho para mapear PPDs e identificar lacunas críticas.' },
+                    { name: 'Simplificação Burocrática', desc: 'Criar "Guia Prático" digital para formalização, visando reduzir tempo e custos em 50%.' },
+                    { name: 'Consolidação e Expansão do Projeto de PPDs', desc: 'Implementar um plano nacional robusto, com parcerias público-privadas, para garantir cobertura de 80% da malha rodoviária com PPDs de qualidade.' }
+                ]
+            },
+            cooperativismo: {
+                title: 'Cooperativismo e Modelos Associativos',
+                challenges: [
+                    'Burocracia excessiva para criação e gestão de cooperativas.',
+                    'Acesso limitado a linhas de crédito e fomento.',
+                    'Falta de capacitação em gestão e governança.',
+                    'Dificuldade em unificar a representação do setor.'
+                ],
+                proposals: [
+                    { name: 'Fomento ao Cooperativismo', desc: 'Lançar campanha de conscientização para aumentar o número de cooperados e o volume de negócios.' },
+                    { name: 'Concessão de Áreas para Cooperativas', desc: 'Propor modelo de concessão para que cooperativas administrem pontos de apoio, com abrangência nacional.' },
+                    { name: 'Linha de Crédito Específica', desc: 'Articular com bancos públicos para criar crédito com juros subsidiados para renovação de frota e equipamentos.' },
+                    { name: 'Programa de Capacitação em Gestão', desc: 'Desenvolver, com SEBRAE/SENAT, programas de capacitação em finanças, logística e compliance.' },
+                    { name: 'Plataforma de Negócios e Cooperativismo', desc: 'Desenvolver plataforma digital para conectar cooperativas, oferecer fretes e facilitar a gestão.' },
+                    { name: 'Legislação de Fomento ao Cooperativismo', desc: 'Propor revisão da legislação para garantir segurança jurídica e tratamento diferenciado às cooperativas.' }
+                ]
+            },
+            frota: {
+                title: 'Renovação da Frota',
+                challenges: [
+                    'Custo elevado de aquisição e manutenção de veículos.',
+                    'Financiamento escasso ou com juros altos para autônomos.',
+                    'Insuficiência de incentivos fiscais para veículos eficientes.',
+                    'Frota envelhecida, mais poluente e menos tecnológica.'
+                ],
+                proposals: [
+                    { name: 'Linha de Crédito Específica para Cooperativas', desc: 'Articular com bancos públicos para criar crédito com juros subsidiados, visando viabilizar a aquisição de 10.000 veículos mais modernos.' },
+                    { name: 'Incentivos para Veículos Sustentáveis', desc: 'Propor programa de incentivo fiscal (isenção de IPI, etc.) para introduzir 1.000 veículos de baixa emissão na frota.' }
+                ]
+            }
+        };
+
+        let currentTheme = null;
+
+        function displayDetails(theme) {
+            const detailsContent = document.getElementById('details-content');
+            const buttons = document.querySelectorAll('.theme-button');
+            const clickedButton = document.getElementById(`btn-${theme}`);
+
+            if (currentTheme === theme) {
+                detailsContent.classList.add('opacity-0');
+                setTimeout(() => {
+                    detailsContent.innerHTML = '<p class="text-center text-gray-500">Selecione um tema acima para ver os detalhes.</p>';
+                    detailsContent.classList.remove('opacity-0');
+                }, 300);
+                clickedButton.classList.remove('active');
+                currentTheme = null;
+                return;
+            }
+            
+            currentTheme = theme;
+
+            buttons.forEach(btn => btn.classList.remove('active'));
+            clickedButton.classList.add('active');
+
+            const themeData = data[theme];
+            
+            const challengesHTML = themeData.challenges.map(c => `
+                <li class="flex items-start">
+                    <span class="text-red-500 mr-2 mt-1">●</span>
+                    <span>${c}</span>
+                </li>
+            `).join('');
+
+            const proposalsHTML = themeData.proposals.map(p => `
+                <li class="flex items-start">
+                    <span class="text-green-500 mr-2 mt-1">✔</span>
+                    <div>
+                        <p class="font-semibold">${p.name}</p>
+                        <p class="text-sm text-gray-600">${p.desc}</p>
+                    </div>
+                </li>
+            `).join('');
+
+            const newContent = `
+                <h3 class="text-2xl font-bold text-gray-900 mb-6">${themeData.title}</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-semibold text-red-700 mb-3">Principais Desafios</h4>
+                        <ul class="space-y-2 text-gray-700">${challengesHTML}</ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold text-green-700 mb-3">Soluções Propostas</h4>
+                        <ul class="space-y-4 text-gray-700">${proposalsHTML}</ul>
+                    </div>
+                </div>
+            `;
+            
+            detailsContent.classList.add('opacity-0');
+            setTimeout(() => {
+                detailsContent.innerHTML = newContent;
+                detailsContent.classList.remove('opacity-0');
+            }, 300);
+        }
+
+        const ctx = document.getElementById('metasChart').getContext('2d');
+        const metasChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Veículos Renovados', 'Gestores Capacitados', 'Cooperados Capacitados', 'Veículos Baixa Emissão'],
+                datasets: [{
+                    label: 'Metas Numéricas das Propostas',
+                    data: [10000, 500, 2000, 1000],
+                    backgroundColor: [
+                        'rgba(13, 148, 136, 0.6)', // teal-600
+                        'rgba(249, 115, 22, 0.6)', // orange-500
+                        'rgba(249, 115, 22, 0.8)', // orange-500
+                        'rgba(2, 132, 199, 0.6)'  // sky-600
+                    ],
+                    borderColor: [
+                        'rgba(13, 148, 136, 1)',
+                        'rgba(249, 115, 22, 1)',
+                        'rgba(249, 115, 22, 1)',
+                        'rgba(2, 132, 199, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#4b5563'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#4b5563'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#1f2937',
+                        titleFont: { size: 16 },
+                        bodyFont: { size: 14 },
+                        padding: 12,
+                        cornerRadius: 4
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
